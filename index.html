@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Garden 🌱</title>
+  <link rel="stylesheet" href="style.css?v=3.1">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <meta name="theme-color" content="#0f1610">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Escreva suas notas e receba notificações inteligentes 🌱">
+</head>
+<body>
+  <div id="app">
+    <!-- ========== INSTALL BANNER ========== -->
+    <div id="install-banner" class="install-banner" style="display:none">
+      <span>📲 Instale o Garden no seu dispositivo para usar offline!</span>
+      <div class="install-banner-actions">
+        <button id="install-btn" class="primary-btn small">Instalar</button>
+        <button id="install-dismiss" class="icon-btn small-btn">✕</button>
+      </div>
+    </div>
+
+    <!-- ========== UPDATE BANNER ========== -->
+    <div id="update-banner" class="install-banner update-banner" style="display:none">
+      <span id="update-banner-text">🎉 O Garden foi atualizado para a v3.0!</span>
+      <div class="install-banner-actions">
+        <button id="update-action-btn" class="primary-btn small">✨ Ver novidades</button>
+        <button id="update-dismiss" class="icon-btn small-btn" title="Fechar aviso">✕</button>
+      </div>
+    </div>
+
+    <!-- ========== MAIN APP BODY ========== -->
+    <div id="app-body">
+      <!-- SIDEBAR -->
+      <aside id="sidebar">
+        <div class="sidebar-header">
+          <div class="app-logo">
+            <span class="logo-icon">🌱</span>
+            <span class="logo-text">Garden</span>
+          </div>
+          <button id="sidebar-close" class="icon-btn" title="Fechar menu" aria-label="Fechar menu">✕</button>
+        </div>
+
+        <div class="sidebar-search">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="text" id="search-input" placeholder="Buscar notas..." autocomplete="off">
+        </div>
+
+        <button id="new-note-btn" class="primary-btn full-width">
+          <span>+</span> Nova Nota
+        </button>
+
+        <div id="notes-list" class="notes-list"></div>
+
+        <div class="sidebar-footer">
+          <button id="help-btn-sidebar" class="icon-btn" title="Ajuda e manual">❓</button>
+          <button id="settings-btn-sidebar" class="icon-btn" title="Configurações">⚙️</button>
+          <button id="theme-toggle-sidebar" class="icon-btn" title="Alternar tema">
+            <span class="theme-icon-dark">🌙</span>
+            <span class="theme-icon-light">☀️</span>
+          </button>
+        </div>
+      </aside>
+
+      <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+      <!-- MAIN EDITOR -->
+      <main id="main-area">
+        <!-- Top toolbar -->
+        <div id="editor-toolbar">
+          <button id="sidebar-toggle" class="icon-btn toolbar-menu-btn" title="Menu" aria-label="Abrir menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 12h18M3 6h18M3 18h18"/>
+            </svg>
+          </button>
+
+          <div class="toolbar-group">
+            <button class="toolbar-btn has-tooltip" data-action="bold">
+              <strong>B</strong>
+              <span class="tooltip">Negrito (Ctrl+B)</span>
+            </button>
+            <button class="toolbar-btn has-tooltip" data-action="italic">
+              <em>I</em>
+              <span class="tooltip">Itálico (Ctrl+I)</span>
+            </button>
+            <button class="toolbar-btn has-tooltip" data-action="heading">
+              #
+              <span class="tooltip">Título (H1-H3)</span>
+            </button>
+            <button class="toolbar-btn has-tooltip" data-action="list">
+              ⊟
+              <span class="tooltip">Lista</span>
+            </button>
+            <button class="toolbar-btn has-tooltip" data-action="code">
+              &lt;/&gt;
+              <span class="tooltip">Código</span>
+            </button>
+            <button class="toolbar-btn has-tooltip" data-action="notification">
+              🔔+
+              <span class="tooltip">Normal: (texto) HH:MM</span>
+            </button>
+            <button class="toolbar-btn urgent-toolbar-btn has-tooltip" data-action="notification-urgent">
+              🚨+
+              <span class="tooltip">Barulhenta: (texto) HH:MM !</span>
+            </button>
+          </div>
+
+          <div class="toolbar-spacer"></div>
+
+          <div class="toolbar-group">
+            <button id="preview-toggle" class="toolbar-btn has-tooltip">
+              <span class="preview-icon-edit">✏️</span>
+              <span class="preview-icon-view" style="display:none">👁️</span>
+              <span class="tooltip">Preview (Ctrl+P)</span>
+            </button>
+            <button id="notification-toggle" class="toolbar-btn notification-btn-toolbar has-tooltip">
+              🔔 <span id="notification-badge" class="badge" style="display:none">0</span>
+              <span class="tooltip">Lembretes ativos</span>
+            </button>
+            <button id="delete-note-btn" class="toolbar-btn danger-btn has-tooltip" style="display:none">
+              🗑️
+              <span class="tooltip">Excluir nota</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Editor container -->
+        <div id="editor-container">
+          <div class="editor-content-limit">
+            <!-- Empty state -->
+            <div id="empty-state" class="empty-state">
+              <div class="empty-illustration">🌱</div>
+              <h2>Bem-vindo ao Garden</h2>
+              <p class="empty-subtitle">Seu espaço para cultivar ideias e lembretes inteligentes.</p>
+
+              <div class="empty-hint-compact">
+                <div class="hint-header">💡 Como agendar notificações na nota:</div>
+                <div class="hint-grid">
+                  <div class="hint-cell"><code>(tarefa) 14:30</code> <span>→ Notificação normal (som suave)</span></div>
+                  <div class="hint-cell"><code>(tarefa) 14:30 !</code> <span>→ 🚨 Barulhenta (alarme alto + tela cheia)</span></div>
+                  <div class="hint-cell"><code>(tarefa) 25/12 14:30</code> <span>→ Agendada para o dia específico</span></div>
+                </div>
+              </div>
+
+              <button id="empty-new-note-btn" class="primary-btn">
+                <span>+</span> Criar primeira nota
+              </button>
+            </div>
+
+            <!-- Editor -->
+            <div id="editor-wrapper" style="display:none">
+              <input
+                type="text"
+                id="note-title"
+                class="note-title-input"
+                placeholder="Título da nota..."
+                autocomplete="off"
+                spellcheck="true"
+              >
+              <textarea
+                id="note-content"
+                class="note-content-editor"
+                placeholder="Comece a escrever... Use (lembrete) 14:30 para aviso normal ou (alarme) 14:30 ! para aviso barulhento."
+                spellcheck="true"
+              ></textarea>
+              <div id="preview-content" class="preview-content" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editor footer -->
+        <div id="editor-footer" style="display:none">
+          <span id="note-info" class="note-info"></span>
+          <div class="footer-right">
+            <span id="email-sync-indicator" class="email-sync-indicator"></span>
+            <span id="note-notif-count" class="note-notif-count"></span>
+          </div>
+        </div>
+      </main>
+
+      <!-- NOTIFICATION PANEL -->
+      <aside id="notification-panel" class="panel-hidden">
+        <div class="panel-header">
+          <h2>🔔 Notificações</h2>
+          <div class="panel-actions">
+            <button id="clear-fired-btn" class="icon-btn small-btn" title="Limpar desativadas/concluídas">🧹</button>
+            <button id="notification-panel-close" class="icon-btn small-btn" title="Fechar">✕</button>
+          </div>
+        </div>
+        <div id="notification-list" class="notification-list">
+          <div class="empty-notifications">
+            <p>Nenhuma notificação agendada</p>
+            <p class="hint">
+              Normal: <code>(aviso) HH:MM</code><br>
+              Barulhenta: <code>(aviso) HH:MM !</code>
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ========== SETTINGS MODAL ========== -->
+  <div id="settings-overlay" class="modal-overlay">
+    <div id="settings-modal" class="modal">
+      <div class="modal-header">
+        <h2>⚙️ Configurações</h2>
+        <button id="settings-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Email & Auto-save -->
+        <div class="setting-group">
+          <label class="setting-label" for="email-input">📧 Salvar Notas no Email</label>
+          <p class="setting-desc">Envie e salve suas notas direto no seu email em vez de baixar arquivos manualmente.</p>
+          <div class="input-row">
+            <input type="email" id="email-input" class="setting-input" placeholder="seu@email.com">
+            <button id="save-email-btn" class="secondary-btn">Salvar</button>
+          </div>
+          <p id="email-status" class="setting-status"></p>
+
+          <label class="toggle-row" for="auto-backup-toggle">
+            <span class="toggle-text">
+              <strong>🔄 Salvar automaticamente no email</strong>
+              <small>Envia suas notas ao email após editar (sem precisar fazer backup manual)</small>
+            </span>
+            <input type="checkbox" id="auto-backup-toggle" class="toggle-checkbox">
+          </label>
+        </div>
+
+        <hr class="setting-divider">
+
+        <!-- Send / Restore -->
+        <div class="setting-group">
+          <label class="setting-label">📤 Envio e Restauração</label>
+          <p class="setting-desc">Último salvamento: <strong id="last-backup-date">Nunca</strong></p>
+          <div class="setting-actions">
+            <button id="email-backup-btn" class="primary-btn">📧 Enviar p/ Email Agora</button>
+            <button id="paste-restore-btn" class="secondary-btn">📋 Colar do Email</button>
+            <button id="restore-btn" class="secondary-btn">⬆️ Restaurar .json</button>
+            <button id="backup-btn" class="secondary-btn">⬇️ Baixar .json</button>
+            <input type="file" id="restore-input" accept=".json,.garden" style="display:none">
+          </div>
+          <button id="email-mailto-btn" class="secondary-btn" style="display:none; margin-top:6px">✉️ Abrir no App de Email</button>
+          <p id="backup-status" class="setting-status"></p>
+        </div>
+
+        <hr class="setting-divider">
+
+        <!-- Notifications Permission & Sound Tests -->
+        <div class="setting-group">
+          <label class="setting-label">🔔 Notificações &amp; Sons</label>
+          <p class="setting-desc">Status no navegador: <strong id="notif-permission-status">Verificando...</strong></p>
+          <p class="setting-desc" id="notif-protocol-warning" style="display:none">
+            ⚠️ Para notificações fora da aba, acesse via HTTPS (Netlify) ou <code>localhost</code>.
+          </p>
+          <div class="setting-actions">
+            <button id="enable-notif-btn" class="secondary-btn">Ativar Permissão</button>
+            <button id="test-notif-btn" class="secondary-btn">🔔 Testar Normal</button>
+            <button id="test-urgent-btn" class="secondary-btn urgent-test-btn">🚨 Testar Barulhenta</button>
+          </div>
+          <p id="notif-status" class="setting-status"></p>
+        </div>
+
+        <hr class="setting-divider">
+
+        <!-- Install -->
+        <div class="setting-group">
+          <label class="setting-label">📲 Aplicativo (PWA)</label>
+          <p class="setting-desc" id="install-desc">Instale o Garden para acessar direto da área de trabalho ou celular.</p>
+          <button id="install-btn-settings" class="primary-btn" style="display:none">📲 Instalar Garden</button>
+          <p id="install-status" class="setting-status"></p>
+        </div>
+
+        <hr class="setting-divider">
+
+        <!-- Theme -->
+        <div class="setting-group">
+          <label class="setting-label">🎨 Tema Visual</label>
+          <div class="theme-selector">
+            <button class="theme-option" data-theme="dark"><span>🌙</span> Escuro</button>
+            <button class="theme-option" data-theme="light"><span>☀️</span> Claro</button>
+          </div>
+        </div>
+
+        <hr class="setting-divider">
+
+        <!-- Stats & Version -->
+        <div class="setting-group">
+          <div class="version-stats-row">
+            <p class="setting-desc" style="margin:0">
+              Garden 🌱 v3.0 · 📝 Notas: <strong id="stats-notes">0</strong> · 🔔 Ativas: <strong id="stats-notifications">0</strong>
+            </p>
+            <div class="version-actions">
+              <button id="open-whats-new-btn" class="secondary-btn small-action-btn">✨ Novidades</button>
+              <button id="check-update-btn" class="secondary-btn small-action-btn">🔄 Atualizar</button>
+            </div>
+          </div>
+          <p id="update-check-status" class="setting-status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PASTE RESTORE MODAL ========== -->
+  <div id="paste-restore-overlay" class="modal-overlay">
+    <div id="paste-restore-modal" class="modal">
+      <div class="modal-header">
+        <h2>📋 Restaurar do Email</h2>
+        <button id="paste-restore-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="setting-desc">
+          Copie o bloco <code>Codigo_Restauracao_JSON</code> (ou o texto completo) do email salvo pelo Garden e cole abaixo:
+        </p>
+        <textarea id="paste-restore-input" class="paste-textarea" placeholder='Cole aqui o texto ou {"version":"3.0","app":"Garden",...}'></textarea>
+        <p id="paste-restore-status" class="setting-status"></p>
+        <div class="setting-actions" style="margin-top:10px; justify-content:flex-end;">
+          <button id="paste-restore-confirm" class="primary-btn">⬆️ Restaurar Notas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== HELP MODAL ========== -->
+  <div id="help-overlay" class="modal-overlay">
+    <div id="help-modal" class="modal modal-wide">
+      <div class="modal-header">
+        <h2>❓ Guia Rápido do Garden</h2>
+        <button id="help-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="help-section">
+          <h3>🔔 Tipos de Notificação</h3>
+          <table class="help-table">
+            <tr><td><code>(estudar) 14:30</code></td><td><strong>Normal:</strong> som suave hoje às 14:30</td></tr>
+            <tr><td><code>(acordar) 07:00 !</code></td><td><strong>🚨 Barulhenta:</strong> sirene alta, tela cheia e alarme até você desativar</td></tr>
+            <tr><td><code>(médico) 25/12 09:00</code></td><td>Agendada para <strong>25 de dezembro</strong> (funciona com <code>!</code> também)</td></tr>
+            <tr><td><code>(projeto) 15/01/2027 18:00 !</code></td><td>Data completa + modo barulhento</td></tr>
+          </table>
+          <p class="help-compact-tip">💡 Após disparar, a notificação é desativada automaticamente para não repetir.</p>
+        </div>
+
+        <div class="help-section">
+          <h3>📧 Salvar Notas no Email</h3>
+          <p class="help-compact-tip">
+            Em <strong>⚙️ Configurações</strong>, digite seu email e ative o envio automático.<br>
+            • No <strong>1º envio</strong>, a FormSubmit envia um link de confirmação no seu email — clique em <em>Activate Form</em> uma única vez.<br>
+            • Depois disso, suas notas são enviadas e salvas automaticamente no seu email!
+          </p>
+        </div>
+
+        <div class="help-section">
+          <h3>✏️ Formatação rápida</h3>
+          <table class="help-table">
+            <tr><td><code>**texto**</code></td><td><strong>Negrito</strong> (<kbd>Ctrl+B</kbd>)</td></tr>
+            <tr><td><code>*texto*</code></td><td><em>Itálico</em> (<kbd>Ctrl+I</kbd>)</td></tr>
+            <tr><td><code># Título</code></td><td>Cabeçalhos (use #, ## ou ###)</td></tr>
+            <tr><td><code>- item</code></td><td>Lista com marcadores</td></tr>
+            <tr><td><code>`código`</code></td><td>Bloco ou linha de código</td></tr>
+            <tr><td><kbd>Ctrl+P</kbd></td><td>Alterna entre editar e visualizar nota</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== NOTIFICATION PERMISSION BANNER ========== -->
+  <div id="notif-permission-banner" class="permission-banner" style="display:none">
+    <div class="permission-banner-content">
+      <span>🔔 Ative as notificações para receber seus lembretes na hora certa!</span>
+      <div class="permission-banner-actions">
+        <button id="permission-allow-btn" class="primary-btn small">Ativar</button>
+        <button id="permission-dismiss-btn" class="icon-btn small-btn">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== WHAT'S NEW MODAL ========== -->
+  <div id="whats-new-overlay" class="modal-overlay">
+    <div id="whats-new-modal" class="modal modal-wide">
+      <div class="modal-header">
+        <h2>✨ Garden atualizado para v3.0!</h2>
+        <button id="whats-new-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="setting-desc" style="margin-bottom:10px">
+          O aplicativo que você já tem instalado recebeu melhorias importantes:
+        </p>
+
+        <div class="whats-new-list">
+          <div class="whats-new-card">
+            <div class="whats-new-icon">📧</div>
+            <div>
+              <strong>Salvar direto no Email</strong>
+              <p>Ative o envio automático em <strong>⚙️ Configurações</strong> ou envie na hora em texto legível + restauração, sem precisar baixar arquivos.</p>
+            </div>
+          </div>
+
+          <div class="whats-new-card">
+            <div class="whats-new-icon">🚨</div>
+            <div>
+              <strong>Notificação Barulhenta (<code>!</code>)</strong>
+              <p>Escreva <code>(alarme) 14:30 !</code> ou toque em <code>🚨+</code> para disparar sirene alta e alerta em tela cheia até você silenciar.</p>
+            </div>
+          </div>
+
+          <div class="whats-new-card">
+            <div class="whats-new-icon">✅</div>
+            <div>
+              <strong>Notificações que Desativam de Verdade</strong>
+              <p>Lembretes já disparados permanecem desativados mesmo ao editar a nota, e você pode desativá-los manualmente no painel (<code>✓</code>).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-actions" style="margin-top:14px; justify-content:flex-end;">
+          <button id="whats-new-ok" class="primary-btn">Entendi, continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST CONTAINER ========== -->
+  <div id="toast-container"></div>
+
+  <!-- ========== SCRIPTS ========== -->
+  <script src="notifications.js?v=3.1"></script>
+  <script src="app.js?v=3.1"></script>
+</body>
+</html>
